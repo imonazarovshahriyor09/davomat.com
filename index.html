@@ -1,0 +1,2857 @@
+<!DOCTYPE html>
+<html lang="uz">
+<!-- Bitta faylli ilova: CSS va JS shu faylning ichida. PWA uchun manifest.json, sw.js va icons/ papkasi yonida turadi. -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Bog'cha taekvondo guruhlari uchun davomat va oylik daromad hisobi">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Davomat">
+  <title>Davomat — Taekvondo</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <style>
+/* =========================================================
+   1. SOZLAMALAR
+   ========================================================= */
+:root {
+  --bg: #eef3f4;
+  --card: #ffffff;
+  --ink: #10222a;
+  --ink-soft: #5b6d76;
+  --ink-faint: #84959c;
+  --line: #dde7e8;
+
+  --brand: #0f766e;
+  --brand-dark: #0a4f4a;
+  --brand-soft: #e2f2ef;
+  --amber: #f59e0b;
+
+  --green: #15803d;
+  --green-bg: #e6f7ec;
+  --green-line: #b6e2c4;
+
+  --red: #b91c1c;
+  --red-bg: #fdeaea;
+  --red-line: #f2bcbc;
+
+  --yellow: #946200;
+  --yellow-bg: #fdf3d3;
+  --yellow-line: #ecda9b;
+
+  --gray-bg: #eef2f4;
+  --gray-line: #cfdadd;
+
+  --radius: 18px;
+  --radius-sm: 13px;
+  --shadow: 0 1px 2px rgba(16, 34, 42, 0.05), 0 14px 30px -22px rgba(16, 34, 42, 0.55);
+
+  --nav-h: 72px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 16.5px;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+  background-image: radial-gradient(120% 60% at 50% 0%, #ffffff 0%, var(--bg) 45%);
+  background-repeat: no-repeat;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* =========================================================
+   2. SARLAVHA
+   ========================================================= */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 14px;
+  background: linear-gradient(135deg, #12857c 0%, #0f766e 45%, #094c47 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px -18px rgba(9, 76, 71, 0.9);
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.82);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.install-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.install-btn:active {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.install-btn svg {
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}
+
+/* =========================================================
+   3. ASOSIY QISM VA KARTOCHKALAR
+   ========================================================= */
+.app-main {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 16px 14px calc(var(--nav-h) + 30px);
+}
+
+.app-main.has-save {
+  padding-bottom: calc(var(--nav-h) + 96px);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stack-sm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+
+.card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.card-sub {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.muted {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  margin: 0;
+}
+
+.hint {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  margin: 0;
+}
+
+.section-title {
+  margin: 2px 2px -4px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* =========================================================
+   4. STATISTIKA KATakCHALARI
+   ========================================================= */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+}
+
+.stat__label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+.stat__value {
+  display: block;
+  margin-top: 3px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat__note {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin-top: 1px;
+}
+
+.stat--brand {
+  background: linear-gradient(135deg, #12857c 0%, #0b5c55 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.stat--brand .stat__label,
+.stat--brand .stat__note {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.stat--wide {
+  grid-column: 1 / -1;
+}
+
+/* =========================================================
+   5. TUGMALAR
+   ========================================================= */
+.btn {
+  min-height: 46px;
+  padding: 10px 14px;
+  font-family: inherit;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--gray-bg);
+  border: 1px solid var(--gray-line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--block {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  font-size: 16.5px;
+}
+
+.btn--sm {
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 13.5px;
+}
+
+.btn--icon {
+  min-width: 44px;
+  padding: 8px 10px;
+}
+
+.btn--primary {
+  color: #ffffff;
+  background: linear-gradient(135deg, #12857c 0%, #0b5c55 100%);
+  border-color: transparent;
+}
+
+.btn--primary:disabled {
+  background: #a9c4c1;
+  cursor: default;
+  transform: none;
+}
+
+.btn--ghost {
+  background: #ffffff;
+  color: var(--brand-dark);
+  border-color: var(--gray-line);
+}
+
+.btn--soft {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  border-color: #bfe0da;
+}
+
+.btn--green {
+  background: var(--green-bg);
+  color: var(--green);
+  border-color: var(--green-line);
+}
+
+.btn--danger {
+  background: var(--red-bg);
+  color: var(--red);
+  border-color: var(--red-line);
+}
+
+.btn--quiet {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-soft);
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-row > .btn {
+  flex: 1 1 140px;
+}
+
+/* =========================================================
+   6. MAYDONLAR
+   ========================================================= */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+}
+
+.input {
+  width: 100%;
+  min-height: 50px;
+  padding: 11px 13px;
+  font-family: inherit;
+  font-size: 16.5px;
+  font-weight: 600;
+  color: var(--ink);
+  background: #fbfdfd;
+  border: 1px solid var(--gray-line);
+  border-radius: var(--radius-sm);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.18);
+  background: #ffffff;
+}
+
+select.input {
+  background-image: linear-gradient(45deg, transparent 50%, #5b6d76 50%),
+    linear-gradient(135deg, #5b6d76 50%, transparent 50%);
+  background-position: calc(100% - 19px) 22px, calc(100% - 14px) 22px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 359px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.money-field {
+  position: relative;
+}
+
+.money-field .input {
+  padding-right: 52px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.money-field__suffix {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.check-row input {
+  width: 21px;
+  height: 21px;
+  accent-color: var(--brand);
+}
+
+/* =========================================================
+   7. SEGMENTLANGAN TANLOV
+   ========================================================= */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: #e4edee;
+  border-radius: 15px;
+}
+
+.segmented__btn {
+  min-height: 44px;
+  padding: 8px 6px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.segmented__btn.is-active {
+  background: #ffffff;
+  color: var(--brand-dark);
+  box-shadow: 0 1px 3px rgba(16, 34, 42, 0.16);
+}
+
+/* =========================================================
+   8. DAVOMAT
+   ========================================================= */
+.student-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.student-card {
+  --accent: var(--gray-line);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 12px 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: var(--shadow);
+}
+
+.student-card[data-status="present"] {
+  --accent: var(--green);
+}
+
+.student-card[data-status="absent"] {
+  --accent: var(--red);
+}
+
+.student-card[data-status="excused"] {
+  --accent: var(--amber);
+}
+
+.student-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.student-name {
+  font-size: 17px;
+  font-weight: 700;
+  word-break: break-word;
+  line-height: 1.25;
+}
+
+.student-state {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-faint);
+  background: var(--gray-bg);
+  border-radius: 999px;
+}
+
+.student-card[data-status="present"] .student-state {
+  color: var(--green);
+  background: var(--green-bg);
+}
+
+.student-card[data-status="absent"] .student-state {
+  color: var(--red);
+  background: var(--red-bg);
+}
+
+.student-card[data-status="excused"] .student-state {
+  color: var(--yellow);
+  background: var(--yellow-bg);
+}
+
+.status-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.status-btn {
+  min-height: 56px;
+  padding: 6px 4px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #40525a;
+  background: var(--gray-bg);
+  border: 2px solid var(--gray-line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.1s ease, color 0.1s ease, border-color 0.1s ease;
+}
+
+.status-btn[data-status="present"] {
+  background: var(--green-bg);
+  border-color: var(--green-line);
+  color: var(--green);
+}
+
+.status-btn[data-status="absent"] {
+  background: var(--red-bg);
+  border-color: var(--red-line);
+  color: var(--red);
+}
+
+.status-btn[data-status="excused"] {
+  background: var(--yellow-bg);
+  border-color: var(--yellow-line);
+  color: var(--yellow);
+}
+
+.status-btn[data-status="present"].is-active {
+  background: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.status-btn[data-status="absent"].is-active {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.status-btn[data-status="excused"].is-active {
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #3a2a00;
+}
+
+/* Pastdagi "Saqlash" paneli */
+.save-bar {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px));
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 9px 10px 9px 14px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 12px 30px -14px rgba(16, 34, 42, 0.45);
+}
+
+.save-info {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+.save-bar .btn {
+  flex: 0 0 auto;
+  min-width: 132px;
+  min-height: 46px;
+  font-size: 15px;
+}
+
+/* =========================================================
+   9. RO'YXATLAR
+   ========================================================= */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+.row__main {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.row__title {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  word-break: break-word;
+}
+
+.row__meta {
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+
+.row__amount {
+  flex: 0 0 auto;
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-dark);
+  white-space: nowrap;
+}
+
+.row__actions {
+  display: flex;
+  gap: 6px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.row--archived {
+  background: #f8fbfb;
+  border-style: dashed;
+}
+
+.row--archived .row__title {
+  color: var(--ink-faint);
+}
+
+.row--total {
+  background: linear-gradient(135deg, #f1f8f7, #e7f3f1);
+  border-color: #cbe4e0;
+}
+
+.group-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px 0;
+}
+
+.group-header h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  border-radius: 999px;
+  background: var(--gray-bg);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.badge--green {
+  background: var(--green-bg);
+  color: var(--green);
+}
+
+.badge--red {
+  background: var(--red-bg);
+  color: var(--red);
+}
+
+.badge--amber {
+  background: var(--yellow-bg);
+  color: var(--yellow);
+}
+
+.badge--brand {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+/* To'lov satri */
+.pay-row .row__main {
+  flex: 1 1 90px;
+}
+
+.pay-row .money-field {
+  flex: 0 0 138px;
+}
+
+@media (max-width: 359px) {
+  .pay-row {
+    flex-wrap: wrap;
+  }
+
+  .pay-row .money-field {
+    flex: 1 1 100%;
+  }
+}
+
+/* Bo'sh holat */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 24px 16px;
+}
+
+.empty__icon {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 16px;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+
+.empty p {
+  margin: 0;
+}
+
+/* =========================================================
+   10. JADVAL (HISOBOT)
+   ========================================================= */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow);
+  -webkit-overflow-scrolling: touch;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+
+.report-table th,
+.report-table td {
+  padding: 10px 9px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.report-table th {
+  position: sticky;
+  top: 0;
+  background: #f3f8f7;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.report-table td.num {
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-table td.money {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.report-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.report-table tfoot td {
+  background: #f3f8f7;
+  font-weight: 800;
+  border-top: 1px solid var(--line);
+  border-bottom: none;
+}
+
+.report-name {
+  min-width: 132px;
+  font-weight: 700;
+  white-space: normal;
+}
+
+.print-only {
+  display: none;
+}
+
+.print-heading {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+
+/* =========================================================
+   11. PASTKI MENYU
+   ========================================================= */
+.tabbar {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 2px;
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 5px 4px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 14px 34px -14px rgba(16, 34, 42, 0.5);
+  backdrop-filter: blur(10px);
+}
+
+.tab {
+  min-height: 52px;
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-faint);
+  background: transparent;
+  border: 0;
+  border-radius: 15px;
+  cursor: pointer;
+}
+
+.tab svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.tab[aria-current="page"] {
+  color: var(--brand);
+  background: var(--brand-soft);
+}
+
+/* =========================================================
+   12. XABAR (TOAST)
+   ========================================================= */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--nav-h) + 44px + env(safe-area-inset-bottom, 0px));
+  z-index: 50;
+  transform: translate(-50%, 10px);
+  max-width: min(92%, 420px);
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: #10222a;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* =========================================================
+   13. CHOP ETISH
+   ========================================================= */
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .app-header,
+  .tabbar,
+  .save-bar,
+  .toast,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-only {
+    display: block;
+  }
+
+  .card,
+  .stat,
+  .row,
+  .table-wrap {
+    box-shadow: none;
+  }
+
+  .table-wrap {
+    border: 1px solid #999;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .report-table {
+    font-size: 12px;
+  }
+
+  .report-table th {
+    position: static;
+  }
+
+  .report-table th,
+  .report-table td {
+    border-bottom: 1px solid #ccc;
+    padding: 6px 5px;
+  }
+
+  .report-table thead {
+    display: table-header-group;
+  }
+}
+  </style>
+</head>
+<body>
+
+  <!-- Yuqori sarlavha: bo'limga qarab matn o'zgaradi -->
+  <header class="app-header">
+    <div class="header-row">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🥋</span>
+        <div class="brand-text">
+          <h1 id="viewTitle">Davomat</h1>
+          <p class="app-sub" id="viewSub">Bugungi darsni belgilang</p>
+        </div>
+      </div>
+      <button type="button" id="installBtn" class="install-btn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3v9.6l3.3-3.3 1.4 1.4L12 16.4l-4.7-4.7 1.4-1.4L12 12.6V3h2zM5 18h14v3H5z" transform="translate(1 1)" />
+        </svg>
+        <span>O'rnatish</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Asosiy qism: JavaScript shu yerga ko'rinishlarni chizadi -->
+  <main id="app" class="app-main"></main>
+
+  <!-- Pastki menyu: telefonda bir barmoq bilan qulay -->
+  <nav class="tabbar" aria-label="Bo'limlar">
+    <button type="button" class="tab" data-view="attendance" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-1.2 14.6-4.2-4.2 1.5-1.5 2.7 2.7 5.4-5.4 1.5 1.5-6.9 6.9z"/></svg>
+      <span class="tab-label">Davomat</span>
+    </button>
+    <button type="button" class="tab" data-view="students">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2c-4.2 0-7.5 2.3-7.5 5v1h15v-1c0-2.7-3.3-5-7.5-5z"/></svg>
+      <span class="tab-label">Bolalar</span>
+    </button>
+    <button type="button" class="tab" data-view="groups">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9.5L12 4l8 5.5V21h-5.5v-5h-5v5H4z"/></svg>
+      <span class="tab-label">Guruhlar</span>
+    </button>
+    <button type="button" class="tab" data-view="income">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2h-6a3 3 0 0 1 0-6h6V7a2 2 0 0 0-2-2zm-4 7h6v2h-6a1 1 0 0 1 0-2z"/></svg>
+      <span class="tab-label">Daromad</span>
+    </button>
+    <button type="button" class="tab" data-view="report">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16v2H2V2h2v18zm3-1h2.5V9H7v10zm4.8 0H14V4h-2.2v15zm4.7 0H19v-6h-2.5v6z"/></svg>
+      <span class="tab-label">Hisobot</span>
+    </button>
+  </nav>
+
+  <!-- Qisqa xabarlar shu yerda chiqadi -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+'use strict';
+
+/* =========================================================
+   3. SANA, PUL VA YORDAMCHI FUNKSIYALAR
+   ========================================================= */
+
+const MONTH_NAMES = [
+  'yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun',
+  'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'
+];
+
+function dateKey(date) {
+  const d = date || new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + day;
+}
+
+function todayKey() {
+  return dateKey(new Date());
+}
+
+function currentMonthKey() {
+  return todayKey().slice(0, 7);
+}
+
+// Noyob id (massiv uzunligiga bog'liq emas)
+function makeId() {
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+function groupTitle(groupId) {
+  const group = data.groups.find(function (g) { return g.id === groupId; });
+  return group ? group.title : "Guruhsiz";
+}
+
+function isValidGroup(groupId) {
+  return data.groups.some(function (g) { return g.id === groupId; });
+}
+
+function byName(a, b) {
+  return a.name.localeCompare(b.name, 'uz');
+}
+
+function groupStudents(groupId) {
+  return data.students
+    .filter(function (s) { return s.groupId === groupId; })
+    .sort(byName);
+}
+
+// "2026-11" -> "2026-noyabr"
+function monthLabel(monthKey) {
+  const parts = String(monthKey).split('-');
+  const monthIndex = Number(parts[1]) - 1;
+  return parts[0] + '-' + (MONTH_NAMES[monthIndex] || '');
+}
+
+// 1234567 -> "1 234 567"
+function formatNum(value) {
+  const num = Math.round(Number(value) || 0);
+  return String(num).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+function formatSum(value) {
+  return formatNum(value) + " so'm";
+}
+
+// "300 000" / "300000 so'm" -> 300000
+function parseAmount(value) {
+  const digits = String(value === null || value === undefined ? '' : value).replace(/[^\d]/g, '');
+  return digits ? Math.round(Number(digits)) : 0;
+}
+
+/* --- DOM yordamchilari: matn hech qachon innerHTML ga tushmaydi --- */
+
+function el(tag, attrs) {
+  const node = document.createElement(tag);
+  if (attrs) {
+    Object.keys(attrs).forEach(function (key) {
+      const value = attrs[key];
+      if (value === null || value === undefined || value === false) return;
+
+      if (key === 'class') {
+        node.className = value;
+      } else if (key === 'text') {
+        node.textContent = value;
+      } else if (key === 'dataset') {
+        Object.assign(node.dataset, value);
+      } else if (key.indexOf('on') === 0 && typeof value === 'function') {
+        node.addEventListener(key.slice(2).toLowerCase(), value);
+      } else if (value === true) {
+        node.setAttribute(key, '');
+      } else {
+        node.setAttribute(key, String(value));
+      }
+    });
+  }
+
+  for (let i = 2; i < arguments.length; i++) {
+    appendChildSafe(node, arguments[i]);
+  }
+  return node;
+}
+
+function appendChildSafe(node, child) {
+  if (child === null || child === undefined || child === false) return;
+  if (Array.isArray(child)) {
+    child.forEach(function (item) { appendChildSafe(node, item); });
+    return;
+  }
+  if (child instanceof Node) {
+    node.appendChild(child);
+  } else {
+    node.appendChild(document.createTextNode(String(child)));
+  }
+}
+
+function fieldWrap(labelText, input) {
+  return el('div', { class: 'field' },
+    el('label', { class: 'label', for: input.id || null, text: labelText }),
+    input
+  );
+}
+
+// Pul maydoni: input + o'ng tomonda "so'm"
+function moneyField(input) {
+  return el('div', { class: 'money-field' },
+    input,
+    el('span', { class: 'money-field__suffix', text: "so'm" })
+  );
+}
+
+// Faqat raqam kiritishga ruxsat
+function digitsOnly(event) {
+  const digits = event.target.value.replace(/[^\d]/g, '');
+  if (event.target.value !== digits) event.target.value = digits;
+}
+
+function moneyInput(attrs) {
+  const input = el('input', Object.assign({
+    class: 'input',
+    type: 'text',
+    inputmode: 'numeric',
+    maxlength: '12',
+    placeholder: '0',
+    oninput: digitsOnly
+  }, attrs || {}));
+  return input;
+}
+
+let toastTimer = null;
+
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () {
+    toast.classList.remove('is-visible');
+  }, 2400);
+}
+
+function emptyCard(title, text, buttonText, onClick) {
+  return el('div', { class: 'card empty' },
+    el('div', { class: 'empty__icon', text: '🥋' }),
+    el('h2', { class: 'card-title', text: title }),
+    el('p', { class: 'muted', text: text }),
+    buttonText
+      ? el('button', {
+          type: 'button',
+          class: 'btn btn--primary btn--block',
+          text: buttonText,
+          onclick: onClick
+        })
+      : null
+  );
+}
+
+function statTile(label, value, note, modifier) {
+  return el('div', { class: 'stat' + (modifier ? ' ' + modifier : '') },
+    el('span', { class: 'stat__label', text: label }),
+    el('span', { class: 'stat__value', text: value }),
+    note ? el('span', { class: 'stat__note', text: note }) : null
+  );
+}
+
+
+'use strict';
+
+/* =========================================================
+   1. MA'LUMOTLAR QATLAMI
+   Butun ilova ma'lumotni faqat loadData() / saveData() orqali oladi.
+   Keyinchalik Firebase yoki Supabase ga o'tish uchun shu ikki funksiya yetarli.
+   ========================================================= */
+
+const STORAGE_KEY = 'taekvondo_davomat_v2';
+const LEGACY_KEY = 'taekvondo_davomat_v1'; // eski (1-versiya) ma'lumoti
+const STATUSES = ['present', 'absent', 'excused'];
+const STATUS_LABELS = {
+  present: 'Keldi',
+  absent: 'Kelmadi',
+  excused: 'Sababli'
+};
+
+// Bo'sh tuzilma: guruhlar, bolalar, davomat, to'lovlar, bog'cha oyligi
+function emptyData() {
+  return {
+    groups: [],
+    students: [],
+    attendance: {},
+    payments: {},      // { "2026-11": { bolaId: 300000 } } — o'quvchi to'lovlari
+    centerIncome: [],  // [{ id, month, amount, note, createdAt }] — bog'cha oyligi
+    settings: { monthlyFee: 0 }
+  };
+}
+
+function isMonthKey(value) {
+  return typeof value === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
+// Summani butun songa keltirish (manfiy va buzuq qiymatlar 0 bo'ladi)
+function toAmount(value) {
+  const num = Number(value);
+  if (!isFinite(num) || num <= 0) return 0;
+  return Math.round(num);
+}
+
+// O'qilgan ma'lumotni tekshirib, faqat kerakli maydonlarni qoldiramiz
+function normalizeData(parsed) {
+  const clean = emptyData();
+  if (!parsed || typeof parsed !== 'object') return clean;
+
+  if (Array.isArray(parsed.groups)) {
+    clean.groups = parsed.groups
+      .filter(function (g) {
+        return g && typeof g.id === 'string' && typeof g.title === 'string';
+      })
+      .map(function (g) {
+        return { id: g.id, title: g.title };
+      });
+  }
+
+  if (Array.isArray(parsed.students)) {
+    clean.students = parsed.students
+      .filter(function (s) {
+        return s && typeof s.id === 'string' &&
+          typeof s.name === 'string' && typeof s.groupId === 'string';
+      })
+      .map(function (s) {
+        return {
+          id: s.id,
+          name: s.name,
+          groupId: s.groupId,
+          active: s.active !== false
+        };
+      });
+  }
+
+  // Davomat: faqat ruxsat etilgan holatlar
+  if (parsed.attendance && typeof parsed.attendance === 'object') {
+    Object.keys(parsed.attendance).forEach(function (day) {
+      const record = parsed.attendance[day];
+      if (!record || typeof record !== 'object') return;
+      const cleanRecord = {};
+      Object.keys(record).forEach(function (studentId) {
+        if (STATUSES.indexOf(record[studentId]) !== -1) {
+          cleanRecord[studentId] = record[studentId];
+        }
+      });
+      if (Object.keys(cleanRecord).length > 0) {
+        clean.attendance[day] = cleanRecord;
+      }
+    });
+  }
+
+  // O'quvchi to'lovlari: oy -> bola -> summa
+  if (parsed.payments && typeof parsed.payments === 'object') {
+    Object.keys(parsed.payments).forEach(function (month) {
+      if (!isMonthKey(month)) return;
+      const record = parsed.payments[month];
+      if (!record || typeof record !== 'object') return;
+      const cleanRecord = {};
+      Object.keys(record).forEach(function (studentId) {
+        const amount = toAmount(record[studentId]);
+        if (amount > 0) cleanRecord[studentId] = amount;
+      });
+      if (Object.keys(cleanRecord).length > 0) {
+        clean.payments[month] = cleanRecord;
+      }
+    });
+  }
+
+  // Bog'cha oyligi yozuvlari
+  if (Array.isArray(parsed.centerIncome)) {
+    clean.centerIncome = parsed.centerIncome
+      .filter(function (r) {
+        return r && typeof r.id === 'string' && isMonthKey(r.month) && toAmount(r.amount) > 0;
+      })
+      .map(function (r) {
+        return {
+          id: r.id,
+          month: r.month,
+          amount: toAmount(r.amount),
+          note: typeof r.note === 'string' ? r.note : '',
+          createdAt: Number(r.createdAt) || 0
+        };
+      });
+  }
+
+  if (parsed.settings && typeof parsed.settings === 'object') {
+    clean.settings.monthlyFee = toAmount(parsed.settings.monthlyFee);
+  }
+
+  return clean;
+}
+
+// Saqlangan ma'lumotni o'qish. Buzilgan bo'lsa ham ilova ishlayveradi.
+function loadData() {
+  let raw = null;
+
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+  } catch (e) {
+    console.warn("localStorage o'qilmadi:", e);
+    return emptyData();
+  }
+
+  // 1-versiya ma'lumoti bo'lsa — avtomatik ko'chiramiz
+  if (!raw) {
+    try {
+      const legacy = localStorage.getItem(LEGACY_KEY);
+      if (legacy) {
+        const migrated = normalizeData(JSON.parse(legacy));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+        return migrated;
+      }
+    } catch (e) {
+      console.warn("Eski ma'lumot ko'chirilmadi:", e);
+    }
+    return emptyData();
+  }
+
+  try {
+    return normalizeData(JSON.parse(raw));
+  } catch (e) {
+    console.warn("Saqlangan ma'lumot o'qilmadi, bo'sh holatdan boshlanadi:", e);
+    return emptyData();
+  }
+}
+
+// Ma'lumotni saqlash
+function saveData() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch (e) {
+    console.error('Saqlashda xatolik:', e);
+    showToast("Saqlab bo'lmadi: qurilma xotirasi to'lgan bo'lishi mumkin");
+    return false;
+  }
+}
+
+// Butun ilova ishlatadigan ma'lumot (sahifa ochilganda localStorage dan o'qiladi)
+let data = loadData();
+
+
+'use strict';
+
+/* =========================================================
+   2. HOLAT (state)
+   ========================================================= */
+
+const state = {
+  view: 'attendance',
+  attendanceDate: todayKey(),
+  attendanceGroupId: data.groups.length ? data.groups[0].id : null,
+  draft: {},
+  draftStudentIds: [],
+  draftDirty: false,
+  showArchived: false,
+  editingStudentId: null,
+  studentFormGroupId: null,
+
+  incomeTab: 'students',        // 'students' — o'quvchi to'lovlari, 'center' — bog'cha oyligi
+  incomeMonth: currentMonthKey(),
+  incomeGroupId: 'all',
+
+  reportMonth: currentMonthKey(),
+  reportGroupId: 'all'
+};
+
+const VIEW_INFO = {
+  attendance: { title: 'Davomat', sub: "Bugungi darsni belgilang" },
+  students: { title: 'Bolalar', sub: "Ro'yxatni boshqarish" },
+  groups: { title: 'Guruhlar', sub: "Bog'cha va guruhlar" },
+  income: { title: 'Daromad', sub: "Oylik to'lovlar va bog'cha oyligi" },
+  report: { title: 'Hisobot', sub: "Oylik davomat va daromad" }
+};
+
+
+'use strict';
+
+/* =========================================================
+   4. DAVOMAT
+   ========================================================= */
+
+function loadDraft() {
+  state.draft = {};
+  state.draftStudentIds = [];
+  const day = data.attendance[state.attendanceDate] || {};
+
+  studentsForCurrentDay().forEach(function (s) {
+    state.draftStudentIds.push(s.id);
+    if (day[s.id]) state.draft[s.id] = day[s.id];
+  });
+
+  state.draftDirty = false;
+}
+
+// Faol bolalar + shu kuni yozuvi bor arxivlangan bolalar
+function studentsForCurrentDay() {
+  if (!state.attendanceGroupId) return [];
+  const day = data.attendance[state.attendanceDate] || {};
+
+  return data.students
+    .filter(function (s) {
+      return s.groupId === state.attendanceGroupId && (s.active || day[s.id]);
+    })
+    .sort(byName);
+}
+
+function confirmDiscardDraft() {
+  if (!state.draftDirty) return true;
+  return confirm("Saqlanmagan o'zgarishlar bor. Ularni bekor qilib davom etasizmi?");
+}
+
+function setStatus(studentId, status, card) {
+  if (state.draft[studentId] === status) {
+    delete state.draft[studentId]; // o'sha tugmani yana bossa — bekor bo'ladi
+  } else {
+    state.draft[studentId] = status;
+  }
+  state.draftDirty = true;
+  refreshCard(card, studentId);
+  updateAttendanceSummary();
+}
+
+function refreshCard(card, studentId) {
+  const current = state.draft[studentId] || '';
+  const chip = card.querySelector('.student-state');
+
+  card.querySelectorAll('.status-btn').forEach(function (btn) {
+    const active = btn.dataset.status === current;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+
+  card.dataset.status = current;
+  if (chip) chip.textContent = current ? STATUS_LABELS[current] : 'Belgilanmagan';
+}
+
+function renderStudentCard(student) {
+  const statusRow = el('div', {
+    class: 'status-row',
+    role: 'group',
+    'aria-label': student.name + ' uchun davomat'
+  });
+
+  STATUSES.forEach(function (status) {
+    statusRow.appendChild(el('button', {
+      type: 'button',
+      class: 'status-btn',
+      'data-status': status,
+      'aria-pressed': 'false',
+      text: STATUS_LABELS[status],
+      onclick: function (event) {
+        setStatus(student.id, status, event.currentTarget.closest('.student-card'));
+      }
+    }));
+  });
+
+  const card = el('div', { class: 'student-card', dataset: { studentId: student.id } },
+    el('div', { class: 'student-top' },
+      el('span', { class: 'student-name', text: student.name }),
+      el('span', { class: 'student-state', text: 'Belgilanmagan' })
+    ),
+    statusRow
+  );
+
+  refreshCard(card, student.id);
+  return card;
+}
+
+function updateAttendanceSummary() {
+  const info = document.getElementById('attSummary');
+  const saveBtn = document.getElementById('saveBtn');
+  if (!info || !saveBtn) return;
+
+  let present = 0;
+  let absent = 0;
+  let excused = 0;
+  let unmarked = 0;
+
+  state.draftStudentIds.forEach(function (id) {
+    const status = state.draft[id];
+    if (status === 'present') present++;
+    else if (status === 'absent') absent++;
+    else if (status === 'excused') excused++;
+    else unmarked++;
+  });
+
+  info.textContent = 'Keldi ' + present + ' · Kelmadi ' + absent +
+    ' · Sababli ' + excused + ' · Belgilanmagan ' + unmarked;
+
+  if (state.draftDirty) {
+    saveBtn.disabled = false;
+    saveBtn.textContent = 'Saqlash';
+  } else {
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saqlangan ✓';
+  }
+}
+
+function saveAttendance() {
+  const unmarked = state.draftStudentIds.filter(function (id) {
+    return !state.draft[id];
+  }).length;
+
+  if (unmarked > 0) {
+    const ok = confirm(unmarked + " ta bola belgilanmagan.\nBaribir saqlaysizmi?");
+    if (!ok) return;
+  }
+
+  const day = data.attendance[state.attendanceDate] || {};
+
+  state.draftStudentIds.forEach(function (id) {
+    if (state.draft[id]) {
+      day[id] = state.draft[id];
+    } else {
+      delete day[id];
+    }
+  });
+
+  if (Object.keys(day).length > 0) {
+    data.attendance[state.attendanceDate] = day;
+  } else {
+    delete data.attendance[state.attendanceDate];
+  }
+
+  if (!saveData()) return;
+
+  state.draftDirty = false;
+  updateAttendanceSummary();
+  showToast('Davomat saqlandi');
+}
+
+function markAllPresent() {
+  state.draftStudentIds.forEach(function (id) {
+    state.draft[id] = 'present';
+  });
+  state.draftDirty = true;
+
+  document.querySelectorAll('.student-card').forEach(function (card) {
+    refreshCard(card, card.dataset.studentId);
+  });
+
+  updateAttendanceSummary();
+  showToast('Hammasi "Keldi" deb belgilandi');
+}
+
+function renderAttendanceView() {
+  const wrap = el('div', { class: 'stack' });
+
+  if (data.groups.length === 0) {
+    wrap.appendChild(emptyCard(
+      "Hali guruh yo'q",
+      "Davomatni boshlash uchun avval guruh qo'shing.",
+      "Guruh qo'shish",
+      function () { goTo('groups'); }
+    ));
+    return wrap;
+  }
+
+  if (!isValidGroup(state.attendanceGroupId)) {
+    state.attendanceGroupId = data.groups[0].id;
+  }
+
+  if (!state.draftDirty) {
+    loadDraft();
+  }
+
+  const dateInput = el('input', {
+    id: 'attDate',
+    class: 'input',
+    type: 'date',
+    value: state.attendanceDate,
+    onchange: function (event) {
+      const next = event.target.value;
+      if (!next) {
+        event.target.value = state.attendanceDate;
+        return;
+      }
+      if (!confirmDiscardDraft()) {
+        event.target.value = state.attendanceDate;
+        return;
+      }
+      state.attendanceDate = next;
+      state.draftDirty = false;
+      render();
+    }
+  });
+
+  const groupSelect = el('select', {
+    id: 'attGroup',
+    class: 'input',
+    onchange: function (event) {
+      if (!confirmDiscardDraft()) {
+        event.target.value = state.attendanceGroupId;
+        return;
+      }
+      state.attendanceGroupId = event.target.value;
+      state.draftDirty = false;
+      render();
+    }
+  });
+
+  data.groups.forEach(function (g) {
+    groupSelect.appendChild(el('option', { value: g.id, text: g.title }));
+  });
+  groupSelect.value = state.attendanceGroupId;
+
+  wrap.appendChild(el('div', { class: 'card stack-sm' },
+    el('div', { class: 'field-grid' },
+      fieldWrap('Sana', dateInput),
+      fieldWrap('Guruh', groupSelect)
+    )
+  ));
+
+  const students = studentsForCurrentDay();
+
+  if (students.length === 0) {
+    wrap.appendChild(emptyCard(
+      "Bu guruhda faol bola yo'q",
+      "Bolalar bo'limida yangi bola qo'shing.",
+      "Bolalar bo'limi",
+      function () { goTo('students'); }
+    ));
+    return wrap;
+  }
+
+  wrap.appendChild(el('div', { class: 'btn-row' },
+    el('button', {
+      type: 'button',
+      class: 'btn btn--block btn--green',
+      text: 'Hammasi keldi',
+      onclick: markAllPresent
+    })
+  ));
+
+  wrap.appendChild(el('p', { class: 'hint',
+    text: "Belgini o'zgartirish uchun boshqa tugmani bosing. Xato bosilgan bo'lsa — o'sha tugmani yana bosing, belgi bekor bo'ladi."
+  }));
+
+  const list = el('div', { class: 'student-list' });
+  students.forEach(function (student) {
+    list.appendChild(renderStudentCard(student));
+  });
+  wrap.appendChild(list);
+
+  const saveBar = el('div', { class: 'save-bar' },
+    el('div', { class: 'save-info', id: 'attSummary' }),
+    el('button', {
+      type: 'button',
+      class: 'btn btn--primary',
+      id: 'saveBtn',
+      text: 'Saqlash',
+      onclick: saveAttendance
+    })
+  );
+
+  setTimeout(function () { updateAttendanceSummary(); }, 0);
+
+  const fragment = el('div', { class: 'stack' });
+  fragment.appendChild(wrap);
+  fragment.appendChild(saveBar);
+  return fragment;
+}
+
+
+'use strict';
+
+/* =========================================================
+   5. BOLALAR
+   ========================================================= */
+
+function toggleArchive(student) {
+  student.active = !student.active;
+  if (!saveData()) return;
+  showToast(student.active ? 'Bola faollashtirildi' : 'Bola arxivlandi');
+  render();
+}
+
+function renderStudentsView() {
+  const wrap = el('div', { class: 'stack' });
+
+  if (data.groups.length === 0) {
+    wrap.appendChild(emptyCard(
+      'Avval guruh kerak',
+      "Bola qo'shishdan oldin kamida bitta guruh yarating.",
+      "Guruh qo'shish",
+      function () { goTo('groups'); }
+    ));
+    return wrap;
+  }
+
+  const editing = state.editingStudentId
+    ? data.students.find(function (s) { return s.id === state.editingStudentId; })
+    : null;
+
+  if (state.editingStudentId && !editing) {
+    state.editingStudentId = null;
+  }
+
+  const nameInput = el('input', {
+    id: 'studentName',
+    class: 'input',
+    type: 'text',
+    maxlength: '60',
+    autocomplete: 'off',
+    placeholder: 'Masalan: Ali T.',
+    value: editing ? editing.name : ''
+  });
+
+  // Tanlangan guruh eslab qolinadi, shunda forma qayta chizilganda birinchi guruhga qaytmaydi
+  const groupSelect = el('select', {
+    id: 'studentGroup',
+    class: 'input',
+    onchange: function (event) {
+      if (!state.editingStudentId) {
+        state.studentFormGroupId = event.target.value;
+      }
+    }
+  });
+  data.groups.forEach(function (g) {
+    groupSelect.appendChild(el('option', { value: g.id, text: g.title }));
+  });
+
+  if (editing) {
+    groupSelect.value = editing.groupId;
+  } else if (isValidGroup(state.studentFormGroupId)) {
+    groupSelect.value = state.studentFormGroupId;
+  } else {
+    groupSelect.value = data.groups[0].id;
+  }
+
+  const form = el('form', {
+    class: 'card stack-sm',
+    onsubmit: function (event) {
+      event.preventDefault();
+      handleStudentSubmit(nameInput, groupSelect);
+    }
+  },
+    el('h2', { class: 'card-title', text: editing ? 'Bolani tahrirlash' : "Yangi bola qo'shish" }),
+    fieldWrap('Ism (familiya bosh harfi bilan)', nameInput),
+    fieldWrap('Guruh', groupSelect),
+    el('button', {
+      type: 'submit',
+      class: 'btn btn--primary btn--block',
+      text: editing ? "O'zgarishni saqlash" : "Qo'shish"
+    })
+  );
+
+  if (editing) {
+    form.appendChild(el('button', {
+      type: 'button',
+      class: 'btn btn--ghost btn--block',
+      text: 'Bekor qilish',
+      onclick: function () {
+        state.editingStudentId = null;
+        render();
+      }
+    }));
+  }
+
+  wrap.appendChild(form);
+
+  const checkbox = el('input', {
+    type: 'checkbox',
+    onchange: function (event) {
+      state.showArchived = event.target.checked;
+      render();
+    }
+  });
+  checkbox.checked = state.showArchived;
+
+  wrap.appendChild(el('label', { class: 'check-row' },
+    checkbox,
+    el('span', { text: "Arxivlangan bolalarni ko'rsatish" })
+  ));
+
+  let shownTotal = 0;
+
+  data.groups.forEach(function (group) {
+    let students = groupStudents(group.id);
+    if (!state.showArchived) {
+      students = students.filter(function (s) { return s.active; });
+    }
+    if (students.length === 0) return;
+
+    shownTotal += students.length;
+
+    wrap.appendChild(el('div', { class: 'group-header' },
+      el('h2', { text: group.title }),
+      el('span', { class: 'badge', text: students.length + ' ta bola' })
+    ));
+
+    students.forEach(function (student) {
+      wrap.appendChild(el('div', {
+        class: 'row' + (student.active ? '' : ' row--archived')
+      },
+        el('div', { class: 'row__main' },
+          el('div', { class: 'row__title', text: student.name }),
+          el('div', { class: 'row__meta', text: student.active ? 'Faol' : 'Arxivlangan' })
+        ),
+        el('div', { class: 'row__actions' },
+          el('button', {
+            type: 'button',
+            class: 'btn btn--sm btn--ghost',
+            text: 'Tahrirlash',
+            onclick: function () {
+              state.editingStudentId = student.id;
+              render();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }),
+          el('button', {
+            type: 'button',
+            class: 'btn btn--sm' + (student.active ? ' btn--danger' : ' btn--soft'),
+            text: student.active ? 'Arxivlash' : 'Qaytarish',
+            onclick: function () { toggleArchive(student); }
+          })
+        )
+      ));
+    });
+  });
+
+  if (shownTotal === 0) {
+    wrap.appendChild(emptyCard(
+      "Ro'yxat bo'sh",
+      state.showArchived
+        ? "Hali hech qanday bola qo'shilmagan."
+        : "Hozircha faol bola yo'q. Arxivlanganlarni ko'rish uchun yuqoridagi katakchani belgilang.",
+    ));
+  }
+
+  return wrap;
+}
+
+function handleStudentSubmit(nameInput, groupSelect) {
+  const name = nameInput.value.trim();
+  const groupId = groupSelect.value;
+
+  if (!name) {
+    showToast('Bolaning ismini kiriting');
+    nameInput.focus();
+    return;
+  }
+  if (!groupId) {
+    showToast('Guruhni tanlang');
+    return;
+  }
+
+  if (state.editingStudentId) {
+    const student = data.students.find(function (s) {
+      return s.id === state.editingStudentId;
+    });
+    if (student) {
+      student.name = name;
+      student.groupId = groupId;
+    }
+    state.editingStudentId = null;
+    if (!saveData()) return;
+    showToast("O'zgarish saqlandi");
+  } else {
+    data.students.push({
+      id: makeId(),
+      name: name,
+      groupId: groupId,
+      active: true
+    });
+    if (!saveData()) return;
+    showToast("Bola qo'shildi");
+  }
+
+  render();
+}
+
+
+'use strict';
+
+/* =========================================================
+   6. GURUHLAR
+   ========================================================= */
+
+function renderGroupsView() {
+  const wrap = el('div', { class: 'stack' });
+
+  const titleInput = el('input', {
+    id: 'groupTitle',
+    class: 'input',
+    type: 'text',
+    maxlength: '60',
+    placeholder: "Masalan: 12-bog'cha, kichik guruh"
+  });
+
+  const form = el('form', {
+    class: 'card stack-sm',
+    onsubmit: function (event) {
+      event.preventDefault();
+      const title = titleInput.value.trim();
+      if (!title) {
+        showToast('Guruh nomini kiriting');
+        titleInput.focus();
+        return;
+      }
+      data.groups.push({ id: makeId(), title: title });
+      if (!saveData()) return;
+      showToast("Guruh qo'shildi");
+      render();
+    }
+  },
+    el('h2', { class: 'card-title', text: "Yangi guruh qo'shish" }),
+    fieldWrap('Guruh nomi', titleInput),
+    el('button', { type: 'submit', class: 'btn btn--primary btn--block', text: "Qo'shish" })
+  );
+
+  wrap.appendChild(form);
+
+  if (data.groups.length === 0) {
+    wrap.appendChild(el('p', { class: 'hint',
+      text: 'Masalan: "12-bog\'cha, kichik guruh" yoki "5-bog\'cha, katta guruh".'
+    }));
+    return wrap;
+  }
+
+  data.groups.forEach(function (group) {
+    const activeCount = data.students.filter(function (s) {
+      return s.groupId === group.id && s.active;
+    }).length;
+
+    wrap.appendChild(el('div', { class: 'row' },
+      el('div', { class: 'row__main' },
+        el('div', { class: 'row__title', text: group.title }),
+        el('div', { class: 'row__meta', text: activeCount + ' ta faol bola' })
+      ),
+      el('div', { class: 'row__actions' },
+        el('button', {
+          type: 'button',
+          class: 'btn btn--sm btn--ghost',
+          text: 'Nomini',
+          onclick: function () {
+            const next = prompt('Guruh nomi:', group.title);
+            if (next === null) return;
+            const title = next.trim();
+            if (!title) return;
+            group.title = title;
+            if (!saveData()) return;
+            showToast("Guruh nomi o'zgartirildi");
+            render();
+          }
+        }),
+        el('button', {
+          type: 'button',
+          class: 'btn btn--sm btn--primary',
+          text: 'Ochish',
+          onclick: function () {
+            if (!confirmDiscardDraft()) return;
+            state.attendanceGroupId = group.id;
+            state.draftDirty = false;
+            goTo('attendance');
+          }
+        })
+      )
+    ));
+  });
+
+  return wrap;
+}
+
+
+'use strict';
+
+/* =========================================================
+   7. DAROMAD (ikki xil oylik)
+   ========================================================= */
+
+function paymentsOf(month) {
+  return data.payments[month] || {};
+}
+
+function studentPaid(month, studentId) {
+  return Number(paymentsOf(month)[studentId]) || 0;
+}
+
+function studentsPaymentsTotal(month) {
+  const record = paymentsOf(month);
+  let total = 0;
+  Object.keys(record).forEach(function (id) {
+    total += Number(record[id]) || 0;
+  });
+  return total;
+}
+
+function centerIncomeRecords(month) {
+  return data.centerIncome
+    .filter(function (r) { return r.month === month; })
+    .sort(function (a, b) { return b.createdAt - a.createdAt; });
+}
+
+function centerIncomeTotal(month) {
+  return centerIncomeRecords(month).reduce(function (sum, r) {
+    return sum + r.amount;
+  }, 0);
+}
+
+// To'lov kiritiladigan bolalar ro'yxati
+function incomeStudents() {
+  const month = state.incomeMonth;
+  const record = paymentsOf(month);
+
+  return data.students
+    .filter(function (s) {
+      if (state.incomeGroupId !== 'all' && s.groupId !== state.incomeGroupId) return false;
+      return s.active || record[s.id];
+    })
+    .sort(function (a, b) {
+      const byGroup = groupTitle(a.groupId).localeCompare(groupTitle(b.groupId), 'uz');
+      return byGroup !== 0 ? byGroup : byName(a, b);
+    });
+}
+
+function savePayment(studentId, rawValue) {
+  const month = state.incomeMonth;
+  const amount = parseAmount(rawValue);
+
+  if (!data.payments[month]) data.payments[month] = {};
+
+  if (amount > 0) {
+    data.payments[month][studentId] = amount;
+  } else {
+    delete data.payments[month][studentId];
+  }
+
+  if (Object.keys(data.payments[month]).length === 0) {
+    delete data.payments[month];
+  }
+
+  if (!saveData()) return;
+
+  refreshIncomeTotals();
+  showToast(amount > 0 ? 'Saqlandi: ' + formatSum(amount) : "To'lov olib tashlandi");
+}
+
+function refreshIncomeTotals() {
+  const month = state.incomeMonth;
+  const studentsTotal = studentsPaymentsTotal(month);
+  const centerTotal = centerIncomeTotal(month);
+
+  const map = {
+    students: studentsTotal,
+    center: centerTotal,
+    all: studentsTotal + centerTotal
+  };
+
+  document.querySelectorAll('.income-view [data-total]').forEach(function (node) {
+    const key = node.dataset.total;
+    if (map[key] !== undefined) node.textContent = formatSum(map[key]);
+  });
+}
+
+function paymentRow(student) {
+  const saved = studentPaid(state.incomeMonth, student.id);
+
+  const input = moneyInput({
+    id: 'pay-' + student.id,
+    'aria-label': student.name + " uchun oylik to'lov",
+    value: saved > 0 ? formatNum(saved) : '',
+    onchange: function (event) {
+      savePayment(student.id, event.target.value);
+      const now = studentPaid(state.incomeMonth, student.id);
+      event.target.value = now > 0 ? formatNum(now) : '';
+    }
+  });
+
+  return el('div', { class: 'row pay-row' },
+    el('div', { class: 'row__main' },
+      el('div', { class: 'row__title', text: student.name }),
+      el('div', { class: 'row__meta', text: groupTitle(student.groupId) })
+    ),
+    moneyField(input)
+  );
+}
+
+function applyDefaultFee() {
+  const fee = toAmount(data.settings.monthlyFee);
+  if (fee <= 0) {
+    showToast('Avval standart oylikni kiriting');
+    return;
+  }
+
+  const list = incomeStudents();
+  if (list.length === 0) {
+    showToast("Bu oyda to'lov kiritadigan bola yo'q");
+    return;
+  }
+
+  const ok = confirm(list.length + ' ta bolaga ' + formatSum(fee) + " to'lov yozilsinmi?");
+  if (!ok) return;
+
+  const month = state.incomeMonth;
+  if (!data.payments[month]) data.payments[month] = {};
+  list.forEach(function (s) {
+    data.payments[month][s.id] = fee;
+  });
+
+  if (!saveData()) return;
+  render();
+  showToast("To'lovlar yozildi");
+}
+
+function renderPaymentsTab() {
+  const wrap = el('div', { class: 'stack-sm' });
+  const month = state.incomeMonth;
+
+  if (data.groups.length === 0) {
+    wrap.appendChild(emptyCard(
+      "Avval guruh kerak",
+      "To'lovlarni kiritishdan oldin guruh va bolalarni qo'shing.",
+      "Guruh qo'shish",
+      function () { goTo('groups'); }
+    ));
+    return wrap;
+  }
+
+  const groupSelect = el('select', {
+    id: 'incomeGroup',
+    class: 'input',
+    onchange: function (event) {
+      state.incomeGroupId = event.target.value;
+      render();
+    }
+  });
+  groupSelect.appendChild(el('option', { value: 'all', text: 'Barcha guruhlar' }));
+  data.groups.forEach(function (g) {
+    groupSelect.appendChild(el('option', { value: g.id, text: g.title }));
+  });
+  groupSelect.value = state.incomeGroupId;
+
+  const feeInput = moneyInput({
+    id: 'monthlyFee',
+    placeholder: 'Masalan 300 000',
+    value: data.settings.monthlyFee > 0 ? formatNum(data.settings.monthlyFee) : '',
+    onchange: function (event) {
+      data.settings.monthlyFee = parseAmount(event.target.value);
+      if (!saveData()) return;
+      event.target.value = data.settings.monthlyFee > 0 ? formatNum(data.settings.monthlyFee) : '';
+      showToast("Standart oylik saqlandi");
+    }
+  });
+
+  const students = incomeStudents();
+  const paidCount = students.filter(function (s) {
+    return studentPaid(month, s.id) > 0;
+  }).length;
+
+  const card = el('div', { class: 'card stack-sm' },
+    el('div', { class: 'card-head' },
+      el('h2', { class: 'card-title', text: "O'quvchilar to'lovi" }),
+      el('span', { class: 'badge badge--brand', text: paidCount + '/' + students.length + " to'langan" })
+    ),
+    el('p', { class: 'hint', text: "Har bir bola bergan oylikni yozing. Bo'sh qoldirilsa — to'lanmagan hisoblanadi." }),
+    fieldWrap('Guruh', groupSelect),
+    fieldWrap('Standart oylik (ixtiyoriy)', moneyField(feeInput)),
+    el('button', {
+      type: 'button',
+      class: 'btn btn--soft btn--block',
+      text: "Standart oylikni hammasiga qo'llash",
+      onclick: applyDefaultFee
+    })
+  );
+
+  wrap.appendChild(card);
+
+  if (students.length === 0) {
+    wrap.appendChild(emptyCard(
+      "Bu guruhda bola yo'q",
+      "Tanlangan guruhda faol bola topilmadi. Boshqa guruhni tanlang yoki bola qo'shing.",
+      "Bolalar bo'limi",
+      function () { goTo('students'); }
+    ));
+    return wrap;
+  }
+
+  const list = el('div', { class: 'student-list' });
+  students.forEach(function (student) {
+    list.appendChild(paymentRow(student));
+  });
+  wrap.appendChild(list);
+
+  wrap.appendChild(el('p', { class: 'hint',
+    text: "Summa kiritilgandan keyin maydondan chiqsangiz avtomatik saqlanadi."
+  }));
+
+  return wrap;
+}
+
+function renderCenterTab() {
+  const wrap = el('div', { class: 'stack-sm' });
+  const month = state.incomeMonth;
+
+  const amountInput = moneyInput({
+    id: 'centerAmount',
+    placeholder: '0',
+    'aria-label': "Bog'cha oyligi summasi"
+  });
+
+  const noteInput = el('input', {
+    id: 'centerNote',
+    class: 'input',
+    type: 'text',
+    maxlength: '80',
+    placeholder: "Masalan: noyabr oyligi"
+  });
+
+  const form = el('form', {
+    class: 'card stack-sm',
+    onsubmit: function (event) {
+      event.preventDefault();
+      const amount = parseAmount(amountInput.value);
+      if (amount <= 0) {
+        showToast('Summani kiriting');
+        amountInput.focus();
+        return;
+      }
+      data.centerIncome.push({
+        id: makeId(),
+        month: state.incomeMonth,
+        amount: amount,
+        note: noteInput.value.trim(),
+        createdAt: Date.now()
+      });
+      if (!saveData()) return;
+      showToast("Bog'cha oyligi qo'shildi");
+      render();
+    }
+  },
+    el('h2', { class: 'card-title', text: "Bog'cha oyligi" }),
+    el('p', { class: 'hint', text: "Bog'cha o'zidan beradigan oylikni shu yerga yozing. Bir oyga bir nechta yozuv qo'shsangiz ham bo'ladi." }),
+    fieldWrap('Summa', moneyField(amountInput)),
+    fieldWrap('Izoh (ixtiyoriy)', noteInput),
+    el('button', { type: 'submit', class: 'btn btn--primary btn--block', text: "Qo'shish" })
+  );
+
+  wrap.appendChild(form);
+
+  const records = centerIncomeRecords(month);
+
+  if (records.length === 0) {
+    wrap.appendChild(el('div', { class: 'card empty' },
+      el('div', { class: 'empty__icon', text: '💰' }),
+      el('p', { class: 'muted', text: "Bu oy uchun bog'cha oyligi hali kiritilmagan." })
+    ));
+    return wrap;
+  }
+
+  records.forEach(function (record) {
+    wrap.appendChild(el('div', { class: 'row' },
+      el('div', { class: 'row__main' },
+        el('div', { class: 'row__title', text: formatSum(record.amount) }),
+        el('div', { class: 'row__meta', text: record.note || "Bog'cha oyligi" })
+      ),
+      el('button', {
+        type: 'button',
+        class: 'btn btn--sm btn--danger btn--icon',
+        text: '✕',
+        'aria-label': "Yozuvni o'chirish",
+        onclick: function () {
+          if (!confirm(formatSum(record.amount) + " yozuvi o'chirilsinmi?")) return;
+          data.centerIncome = data.centerIncome.filter(function (r) {
+            return r.id !== record.id;
+          });
+          if (!saveData()) return;
+          showToast("Yozuv o'chirildi");
+          render();
+        }
+      })
+    ));
+  });
+
+  return wrap;
+}
+
+function renderIncomeView() {
+  const wrap = el('div', { class: 'stack income-view' });
+
+  const monthInput = el('input', {
+    id: 'incomeMonth',
+    class: 'input',
+    type: 'month',
+    value: state.incomeMonth,
+    onchange: function (event) {
+      if (!event.target.value) return;
+      state.incomeMonth = event.target.value;
+      render();
+    }
+  });
+
+  const tabs = el('div', { class: 'segmented', role: 'tablist' });
+  [
+    { key: 'students', label: "O'quvchilar to'lovi" },
+    { key: 'center', label: "Bog'cha oyligi" }
+  ].forEach(function (tab) {
+    tabs.appendChild(el('button', {
+      type: 'button',
+      class: 'segmented__btn' + (state.incomeTab === tab.key ? ' is-active' : ''),
+      role: 'tab',
+      'aria-selected': state.incomeTab === tab.key ? 'true' : 'false',
+      text: tab.label,
+      onclick: function () {
+        if (state.incomeTab === tab.key) return;
+        state.incomeTab = tab.key;
+        render();
+      }
+    }));
+  });
+
+  wrap.appendChild(el('div', { class: 'card stack-sm' },
+    fieldWrap('Oy', monthInput),
+    tabs
+  ));
+
+  const studentsTotal = studentsPaymentsTotal(state.incomeMonth);
+  const centerTotal = centerIncomeTotal(state.incomeMonth);
+
+  wrap.appendChild(el('div', { class: 'stat-grid' },
+    statTile("O'quvchilar to'lovi", formatSum(studentsTotal), monthLabel(state.incomeMonth)),
+    statTile("Bog'cha oyligi", formatSum(centerTotal), monthLabel(state.incomeMonth)),
+    statTile('Umumiy daromad', formatSum(studentsTotal + centerTotal), null, 'stat--brand stat--wide')
+  ));
+
+  wrap.appendChild(state.incomeTab === 'center' ? renderCenterTab() : renderPaymentsTab());
+
+  // Jami summalarni jonli yangilash uchun belgilar
+  const totals = wrap.querySelectorAll('.stat__value');
+  if (totals[0]) totals[0].dataset.total = 'students';
+  if (totals[1]) totals[1].dataset.total = 'center';
+  if (totals[2]) totals[2].dataset.total = 'all';
+
+  return wrap;
+}
+
+
+'use strict';
+
+/* =========================================================
+   8. HISOBOT
+   ========================================================= */
+
+function buildReportRows() {
+  const month = state.reportMonth;
+  const rows = [];
+
+  data.students.forEach(function (student) {
+    if (state.reportGroupId !== 'all' && student.groupId !== state.reportGroupId) {
+      return;
+    }
+
+    const counts = { present: 0, absent: 0, excused: 0 };
+
+    Object.keys(data.attendance).forEach(function (day) {
+      if (day.indexOf(month + '-') !== 0) return;
+      const record = data.attendance[day];
+      const status = record[student.id];
+      if (status && counts[status] !== undefined) {
+        counts[status]++;
+      }
+    });
+
+    const marked = counts.present + counts.absent + counts.excused;
+    const paid = studentPaid(month, student.id);
+
+    // Arxivlangan bolani faqat shu oyda yozuvi bo'lsa ko'rsatamiz
+    if (!student.active && marked === 0 && paid === 0) return;
+
+    rows.push({
+      student: student,
+      counts: counts,
+      marked: marked,
+      paid: paid
+    });
+  });
+
+  rows.sort(function (a, b) {
+    const byGroup = groupTitle(a.student.groupId).localeCompare(groupTitle(b.student.groupId), 'uz');
+    return byGroup !== 0 ? byGroup : byName(a.student, b.student);
+  });
+
+  return rows;
+}
+
+function reportGroupName() {
+  return state.reportGroupId === 'all' ? 'Barcha guruhlar' : groupTitle(state.reportGroupId);
+}
+
+function csvCell(value) {
+  const text = String(value === null || value === undefined ? '' : value);
+  if (/[",\n\r;]/.test(text)) {
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  return text;
+}
+
+function downloadCsv() {
+  const rows = buildReportRows();
+  if (rows.length === 0) {
+    showToast("Bu oyda ma'lumot yo'q");
+    return;
+  }
+
+  const studentsTotal = rows.reduce(function (sum, row) { return sum + row.paid; }, 0);
+  const centerTotal = centerIncomeTotal(state.reportMonth);
+  const totalMarked = rows.reduce(function (sum, row) { return sum + row.marked; }, 0);
+
+  const lines = [
+    ['Davomat va daromad hisoboti'],
+    ['Oy: ' + monthLabel(state.reportMonth)],
+    ['Guruh: ' + reportGroupName()],
+    [''],
+    ['Bola', 'Guruh', 'Keldi', 'Kelmadi', 'Sababli', 'Jami dars', "To'lov (so'm)"].join(',')
+  ];
+
+  rows.forEach(function (row) {
+    lines.push([
+      csvCell(row.student.name),
+      csvCell(groupTitle(row.student.groupId)),
+      row.counts.present,
+      row.counts.absent,
+      row.counts.excused,
+      row.marked,
+      row.paid
+    ].join(','));
+  });
+
+  lines.push('');
+  lines.push(['Jami dars', totalMarked].join(','));
+  lines.push(["O'quvchilar to'lovi", studentsTotal].join(','));
+  lines.push(["Bog'cha oyligi", centerTotal].join(','));
+  lines.push(['Umumiy daromad', studentsTotal + centerTotal].join(','));
+
+  // \uFEFF — Excel o'zbek harflarini to'g'ri o'qishi uchun
+  const csv = '\uFEFF' + lines.join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'hisobot-' + state.reportMonth + '.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  showToast('CSV yuklab olindi');
+}
+
+function renderReportView() {
+  const wrap = el('div', { class: 'stack' });
+
+  if (data.groups.length === 0) {
+    wrap.appendChild(emptyCard(
+      "Hisobot uchun ma'lumot yo'q",
+      "Avval guruh va bolalarni qo'shing.",
+      "Guruh qo'shish",
+      function () { goTo('groups'); }
+    ));
+    return wrap;
+  }
+
+  if (state.reportGroupId !== 'all' && !isValidGroup(state.reportGroupId)) {
+    state.reportGroupId = 'all';
+  }
+
+  const monthInput = el('input', {
+    id: 'reportMonth',
+    class: 'input',
+    type: 'month',
+    value: state.reportMonth,
+    onchange: function (event) {
+      if (!event.target.value) return;
+      state.reportMonth = event.target.value;
+      render();
+    }
+  });
+
+  const groupSelect = el('select', {
+    id: 'reportGroup',
+    class: 'input',
+    onchange: function (event) {
+      state.reportGroupId = event.target.value;
+      render();
+    }
+  });
+  groupSelect.appendChild(el('option', { value: 'all', text: 'Barcha guruhlar' }));
+  data.groups.forEach(function (g) {
+    groupSelect.appendChild(el('option', { value: g.id, text: g.title }));
+  });
+  groupSelect.value = state.reportGroupId;
+
+  wrap.appendChild(el('div', { class: 'card stack-sm no-print' },
+    el('div', { class: 'field-grid' },
+      fieldWrap('Oy', monthInput),
+      fieldWrap('Guruh', groupSelect)
+    )
+  ));
+
+  const rows = buildReportRows();
+
+  wrap.appendChild(el('div', { class: 'print-only' },
+    el('h2', { class: 'print-heading', text: 'Davomat va daromad hisoboti — ' + monthLabel(state.reportMonth) }),
+    el('p', { class: 'print-heading', text: 'Guruh: ' + reportGroupName() })
+  ));
+
+  if (rows.length === 0) {
+    wrap.appendChild(emptyCard(
+      "Bu oyda yozuv yo'q",
+      "Tanlangan oy va guruh uchun davomat belgilanmagan va to'lov kiritilmagan.",
+      "Davomatga o'tish",
+      function () { goTo('attendance'); }
+    ));
+    return wrap;
+  }
+
+  const totalPresent = rows.reduce(function (s, r) { return s + r.counts.present; }, 0);
+  const totalAbsent = rows.reduce(function (s, r) { return s + r.counts.absent; }, 0);
+  const totalMarked = rows.reduce(function (s, r) { return s + r.marked; }, 0);
+  const studentsTotal = rows.reduce(function (s, r) { return s + r.paid; }, 0);
+  const centerTotal = centerIncomeTotal(state.reportMonth);
+
+  wrap.appendChild(el('div', { class: 'stat-grid' },
+    statTile('Jami belgilangan', String(totalMarked), 'dars yozuvi'),
+    statTile('Kelmadi', String(totalAbsent), 'jami ' + totalPresent + ' keldi'),
+    statTile("O'quvchilar to'lovi", formatSum(studentsTotal), null),
+    statTile("Bog'cha oyligi", formatSum(centerTotal), null),
+    statTile('Umumiy daromad', formatSum(studentsTotal + centerTotal), null, 'stat--brand stat--wide')
+  ));
+
+  const thead = el('thead', null,
+    el('tr', null,
+      el('th', { text: 'Bola' }),
+      el('th', { text: 'Guruh' }),
+      el('th', { text: 'Keldi' }),
+      el('th', { text: 'Kelmadi' }),
+      el('th', { text: 'Sababli' }),
+      el('th', { text: 'Jami' }),
+      el('th', { text: "To'lov" })
+    )
+  );
+
+  const tbody = el('tbody');
+  rows.forEach(function (row) {
+    tbody.appendChild(el('tr', null,
+      el('td', { class: 'report-name', text: row.student.name }),
+      el('td', { text: groupTitle(row.student.groupId) }),
+      el('td', { class: 'num', text: row.counts.present }),
+      el('td', { class: 'num', text: row.counts.absent }),
+      el('td', { class: 'num', text: row.counts.excused }),
+      el('td', { class: 'num', text: row.marked }),
+      el('td', { class: 'money', text: row.paid > 0 ? formatNum(row.paid) : '—' })
+    ));
+  });
+
+  const tfoot = el('tfoot', null,
+    el('tr', null,
+      el('td', { text: 'Jami' }),
+      el('td', { text: '' }),
+      el('td', { class: 'num', text: totalPresent }),
+      el('td', { class: 'num', text: totalAbsent }),
+      el('td', { class: 'num', text: '' }),
+      el('td', { class: 'num', text: totalMarked }),
+      el('td', { class: 'money', text: formatNum(studentsTotal) })
+    )
+  );
+
+  const table = el('table', { class: 'report-table' }, thead, tbody, tfoot);
+  wrap.appendChild(el('div', { class: 'table-wrap' }, table));
+
+  wrap.appendChild(el('p', { class: 'hint no-print',
+    text: 'Jami — shu oyda belgilangan darslar soni. CSV faylni Excel yoki Google Sheets\'da ochish mumkin.'
+  }));
+
+  wrap.appendChild(el('div', { class: 'stack-sm no-print' },
+    el('button', {
+      type: 'button',
+      class: 'btn btn--block btn--ghost',
+      text: 'CSV yuklab olish (Excel)',
+      onclick: downloadCsv
+    }),
+    el('button', {
+      type: 'button',
+      class: 'btn btn--block btn--ghost',
+      text: 'Chop etish',
+      onclick: function () { window.print(); }
+    })
+  ));
+
+  return wrap;
+}
+
+
+'use strict';
+
+/* =========================================================
+   9. UMUMIY CHIZISH VA MENYU
+   ========================================================= */
+
+function render() {
+  const app = document.getElementById('app');
+  app.replaceChildren();
+
+  let view;
+  if (state.view === 'students') view = renderStudentsView();
+  else if (state.view === 'groups') view = renderGroupsView();
+  else if (state.view === 'income') view = renderIncomeView();
+  else if (state.view === 'report') view = renderReportView();
+  else view = renderAttendanceView();
+
+  app.appendChild(view);
+  app.classList.toggle('has-save', !!app.querySelector('.save-bar'));
+
+  const info = VIEW_INFO[state.view] || VIEW_INFO.attendance;
+  document.getElementById('viewTitle').textContent = info.title;
+  document.getElementById('viewSub').textContent = info.sub;
+
+  document.querySelectorAll('.tab').forEach(function (tab) {
+    if (tab.dataset.view === state.view) {
+      tab.setAttribute('aria-current', 'page');
+    } else {
+      tab.removeAttribute('aria-current');
+    }
+  });
+}
+
+function goTo(view) {
+  if (!VIEW_INFO[view] || view === state.view) return;
+
+  if (state.view === 'attendance' && !confirmDiscardDraft()) return;
+
+  state.view = view;
+  state.draftDirty = false;
+  state.editingStudentId = null;
+
+  window.scrollTo({ top: 0, behavior: 'auto' });
+  render();
+}
+
+function initNavigation() {
+  document.querySelectorAll('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      goTo(tab.dataset.view);
+    });
+  });
+}
+
+/* =========================================================
+   10. "ADD TO HOME SCREEN" (PWA)
+   ========================================================= */
+
+let deferredPrompt = null;
+
+function isStandalone() {
+  return window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+}
+
+function isIos() {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+
+function updateInstallButton() {
+  const btn = document.getElementById('installBtn');
+  if (!btn) return;
+  // O'rnatilgan ilovada tugma kerak emas; brauzerda esa har doim ko'rinadi
+  btn.hidden = isStandalone();
+}
+
+function initPwa() {
+  window.addEventListener('beforeinstallprompt', function (event) {
+    event.preventDefault();
+    deferredPrompt = event;
+    updateInstallButton();
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredPrompt = null;
+    updateInstallButton();
+    showToast("Ilova bosh ekranga qo'shildi");
+  });
+
+  const btn = document.getElementById('installBtn');
+  if (btn) {
+    btn.addEventListener('click', function () {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+          deferredPrompt = null;
+          updateInstallButton();
+        });
+        return;
+      }
+      if (isIos()) {
+        alert('Safari uchun:\n1) Pastdagi "Ulashish" (□↑) tugmasini bosing\n2) "Add to Home Screen" / "Bosh ekranga qo\'shish" ni tanlang\n3) "Add" ni bosing.');
+        return;
+      }
+      alert('Brauzer menyusidan "Ilovani o\'rnatish" yoki "Bosh ekranga qo\'shish" ni tanlang.');
+    });
+  }
+
+  updateInstallButton();
+
+  if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function (error) {
+        console.warn("Service worker ro'yxatdan o'tmadi:", error);
+      });
+    });
+  }
+}
+
+/* =========================================================
+   11. ISHGA TUSHIRISH
+   ========================================================= */
+
+function init() {
+  initNavigation();
+  initPwa();
+  render();
+}
+
+init();
+
+  </script>
+</body>
+</html>
