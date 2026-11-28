@@ -1,9 +1,9 @@
 'use strict';
 
-/* Oddiy service worker: ilova oflayn ham ochiladi.
+/* Service worker: ilova oflayn ham ochiladi.
    Strategiya: avval tarmoq (yangi versiya darhol ko'rinadi), tarmoq bo'lmasa kesh. */
 
-const CACHE_NAME = 'tkd-davomat-v4';
+const CACHE_NAME = 'tkd-davomat-v5';
 const APP_FILES = [
   './',
   './index.html',
@@ -16,7 +16,12 @@ const APP_FILES = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(function (cache) { return cache.addAll(APP_FILES); })
+      .then(function (cache) {
+        // Bitta fayl topilmasa ham butun o'rnatish yiqilmasin
+        return Promise.all(APP_FILES.map(function (file) {
+          return cache.add(file).catch(function () {});
+        }));
+      })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -43,7 +48,7 @@ self.addEventListener('fetch', function (event) {
       .then(function (response) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(function (cache) {
-          cache.put(request, copy).catch(function () { /* kesh to'la bo'lsa jim o'tamiz */ });
+          cache.put(request, copy).catch(function () {});
         }).catch(function () {});
         return response;
       })

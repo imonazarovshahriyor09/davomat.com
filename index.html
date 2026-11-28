@@ -1046,6 +1046,40 @@ select.input {
     display: table-header-group;
   }
 }
+
+/* =========================================================
+   14. DARS KUNLARI KALENDARI VA TELEFON
+   ========================================================= */
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cal-title { font-weight: 800; font-size: 16.5px; text-transform: capitalize; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.cal-dow { text-align: center; font-size: 11.5px; font-weight: 800; color: var(--ink-faint); padding-bottom: 2px; }
+.cal-day {
+  min-height: 42px; padding: 0; font: inherit; font-weight: 700; color: var(--ink);
+  background: #ffffff; border: 1px solid var(--line); border-radius: 11px; cursor: pointer;
+}
+.cal-day.is-lesson { background: var(--lesson, #0f766e); border-color: var(--lesson, #0f766e); color: #ffffff; }
+.cal-day.is-today { box-shadow: inset 0 0 0 2px var(--amber); }
+.cal-day.is-selected { outline: 3px solid rgba(245, 158, 11, 0.6); outline-offset: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  min-width: 44px; min-height: 40px; padding: 0 10px; font: inherit; font-weight: 700;
+  color: var(--ink-soft); background: var(--gray-bg); border: 1px solid var(--gray-line);
+  border-radius: 999px; cursor: pointer;
+}
+.chip.is-on { background: var(--lesson, #0f766e); border-color: var(--lesson, #0f766e); color: #ffffff; }
+.swatch {
+  width: 36px; height: 36px; padding: 0; border-radius: 50%; border: 3px solid #ffffff;
+  box-shadow: 0 0 0 1px var(--gray-line); cursor: pointer;
+}
+.swatch.is-on { box-shadow: 0 0 0 3px var(--ink); }
+.phone-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.phone-link {
+  display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px;
+  font-size: 14px; font-weight: 700; color: var(--brand-dark); background: var(--brand-soft);
+  border: 1px solid #bfe0da; border-radius: 999px; text-decoration: none;
+}
+.phone-link:active { background: #cfe9e4; }
   </style>
 </head>
 <body>
@@ -1314,7 +1348,9 @@ function emptyData() {
     attendance: {},
     payments: {},      // { "2026-11": { bolaId: 300000 } } — o'quvchi to'lovlari
     centerIncome: [],  // [{ id, month, amount, note, createdAt }] — bog'cha oyligi
-    settings: { monthlyFee: 0 }
+    settings: { monthlyFee: 0 },
+    // Dars kunlari: 2 = seshanba, 4 = payshanba. add/skip — alohida kunlar uchun istisnolar
+    schedule: { weekdays: [2, 4], add: [], skip: [], color: '#0f766e' }
   };
 }
 
@@ -1355,7 +1391,9 @@ function normalizeData(parsed) {
           id: s.id,
           name: s.name,
           groupId: s.groupId,
-          active: s.active !== false
+          active: s.active !== false,
+          fatherPhone: normalizePhone(s.fatherPhone),
+          motherPhone: normalizePhone(s.motherPhone)
         };
       });
   }
@@ -1413,6 +1451,24 @@ function normalizeData(parsed) {
 
   if (parsed.settings && typeof parsed.settings === 'object') {
     clean.settings.monthlyFee = toAmount(parsed.settings.monthlyFee);
+  }
+
+  // Dars kunlari jadvali
+  const sc = parsed.schedule;
+  if (sc && typeof sc === 'object') {
+    const keys = function (a) {
+      return Array.isArray(a)
+        ? a.filter(function (k) { return typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k); })
+        : [];
+    };
+    clean.schedule = {
+      weekdays: Array.isArray(sc.weekdays)
+        ? sc.weekdays.filter(function (n) { return Number.isInteger(n) && n >= 0 && n <= 6; })
+        : [2, 4],
+      add: keys(sc.add),
+      skip: keys(sc.skip),
+      color: typeof sc.color === 'string' && /^#[0-9a-f]{6}$/i.test(sc.color) ? sc.color : '#0f766e'
+    };
   }
 
   return clean;
@@ -1505,6 +1561,206 @@ const VIEW_INFO = {
 'use strict';
 
 /* =========================================================
+   DARS KUNLARI KALENDARI VA TELEFON RAQAMLARI
+   ========================================================= */
+
+Object.assign(state, { calMonth: currentMonthKey(), calEdit: false });
+
+const WEEKDAYS = [
+  { n: 1, t: 'Du' }, { n: 2, t: 'Se' }, { n: 3, t: 'Ch' }, { n: 4, t: 'Pa' },
+  { n: 5, t: 'Ju' }, { n: 6, t: 'Sh' }, { n: 0, t: 'Ya' }
+];
+const LESSON_COLORS = ['#0f766e', '#2563eb', '#7c3aed', '#db2777', '#ea580c'];
+
+function weekdayOf(key) {
+  return new Date(key + 'T00:00:00').getDay();
+}
+
+function isLessonDay(key) {
+  const s = data.schedule;
+  if (s.skip.indexOf(key) !== -1) return false;
+  if (s.add.indexOf(key) !== -1) return true;
+  return s.weekdays.indexOf(weekdayOf(key)) !== -1;
+}
+
+// Kunni bosganda: dars kuni bo'lsa bekor qilinadi, bo'lmasa dars kuni qilinadi
+function toggleLessonDay(key) {
+  const s = data.schedule;
+  const want = !isLessonDay(key);
+  const base = s.weekdays.indexOf(weekdayOf(key)) !== -1;
+  s.add = s.add.filter(function (k) { return k !== key; });
+  s.skip = s.skip.filter(function (k) { return k !== key; });
+  if (want !== base) (want ? s.add : s.skip).push(key);
+  saveData();
+}
+
+function toggleWeekday(n) {
+  const w = data.schedule.weekdays;
+  const i = w.indexOf(n);
+  if (i === -1) w.push(n); else w.splice(i, 1);
+  saveData();
+  render();
+}
+
+function shiftMonth(delta) {
+  const p = state.calMonth.split('-');
+  state.calMonth = dateKey(new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1)).slice(0, 7);
+  render();
+}
+
+function pickDate(key) {
+  if (key === state.attendanceDate) return;
+  if (!confirmDiscardDraft()) return;
+  state.attendanceDate = key;
+  state.draftDirty = false;
+  render();
+}
+
+function renderCalendar() {
+  const s = data.schedule;
+  document.documentElement.style.setProperty('--lesson', s.color);
+
+  const p = state.calMonth.split('-');
+  const year = Number(p[0]);
+  const month = Number(p[1]) - 1;
+  const offset = (new Date(year, month, 1).getDay() + 6) % 7; // hafta dushanbadan boshlanadi
+  const total = new Date(year, month + 1, 0).getDate();
+
+  const grid = el('div', { class: 'cal-grid' });
+  WEEKDAYS.forEach(function (w) {
+    grid.appendChild(el('div', { class: 'cal-dow', text: w.t }));
+  });
+  for (let i = 0; i < offset; i++) grid.appendChild(el('div'));
+
+  for (let d = 1; d <= total; d++) {
+    const key = dateKey(new Date(year, month, d));
+    grid.appendChild(el('button', {
+      type: 'button',
+      class: 'cal-day' + (isLessonDay(key) ? ' is-lesson' : '') +
+        (key === todayKey() ? ' is-today' : '') +
+        (key === state.attendanceDate ? ' is-selected' : ''),
+      text: String(d),
+      'aria-label': key,
+      onclick: function () {
+        if (state.calEdit) {
+          toggleLessonDay(key);
+          render();
+        } else {
+          pickDate(key);
+        }
+      }
+    }));
+  }
+
+  const chips = el('div', { class: 'chips' });
+  WEEKDAYS.forEach(function (w) {
+    chips.appendChild(el('button', {
+      type: 'button',
+      class: 'chip' + (s.weekdays.indexOf(w.n) !== -1 ? ' is-on' : ''),
+      text: w.t,
+      onclick: function () { toggleWeekday(w.n); }
+    }));
+  });
+
+  const swatches = el('div', { class: 'chips' });
+  LESSON_COLORS.forEach(function (c) {
+    swatches.appendChild(el('button', {
+      type: 'button',
+      class: 'swatch' + (c === s.color ? ' is-on' : ''),
+      style: 'background:' + c,
+      'aria-label': 'Dars kuni rangi ' + c,
+      onclick: function () {
+        s.color = c;
+        saveData();
+        render();
+      }
+    }));
+  });
+
+  const hint = state.calEdit
+    ? "Kunni bosing: u dars kuni bo'ladi yoki bekor qilinadi."
+    : (isLessonDay(state.attendanceDate)
+        ? "Tanlangan kun — dars kuni. Boshqa kunni bossangiz, o'sha kun davomati ochiladi."
+        : "Tanlangan kun dars kuni emas (baribir belgilash mumkin).");
+
+  return el('div', { class: 'card stack-sm no-print' },
+    el('div', { class: 'cal-head' },
+      el('button', {
+        type: 'button', class: 'btn btn--sm btn--ghost', text: '‹',
+        'aria-label': 'Oldingi oy', onclick: function () { shiftMonth(-1); }
+      }),
+      el('div', { class: 'cal-title', text: monthLabel(state.calMonth) }),
+      el('button', {
+        type: 'button', class: 'btn btn--sm btn--ghost', text: '›',
+        'aria-label': 'Keyingi oy', onclick: function () { shiftMonth(1); }
+      })
+    ),
+    grid,
+    el('p', { class: 'hint', text: hint }),
+    el('div', { class: 'label', text: 'Haftalik dars kunlari' }),
+    chips,
+    el('div', { class: 'label', text: 'Dars kuni rangi' }),
+    swatches,
+    el('button', {
+      type: 'button',
+      class: 'btn btn--block ' + (state.calEdit ? 'btn--primary' : 'btn--soft'),
+      text: state.calEdit ? 'Tayyor' : "Alohida kunlarni o'zgartirish",
+      onclick: function () {
+        state.calEdit = !state.calEdit;
+        render();
+      }
+    })
+  );
+}
+
+/* --- Telefon raqamlari --- */
+
+// "90 123-45-67" yoki "+998 90 123 45 67" -> "998901234567"
+function normalizePhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.length === 9) d = '998' + d;
+  return d.length >= 9 && d.length <= 15 ? d : '';
+}
+
+function formatPhone(d) {
+  if (d.length === 12 && d.indexOf('998') === 0) {
+    return '+998 ' + d.slice(3, 5) + ' ' + d.slice(5, 8) + ' ' + d.slice(8, 10) + ' ' + d.slice(10);
+  }
+  return '+' + d;
+}
+
+function phoneInput(id, value) {
+  return el('input', {
+    id: id,
+    class: 'input',
+    type: 'tel',
+    inputmode: 'tel',
+    maxlength: '20',
+    autocomplete: 'off',
+    placeholder: '90 123 45 67',
+    value: value ? formatPhone(value) : ''
+  });
+}
+
+// Raqam ustiga bosilsa — telefon qo'ng'iroq oynasi ochiladi
+function phoneLinks(student) {
+  const items = [['Ota', student.fatherPhone], ['Ona', student.motherPhone]]
+    .filter(function (x) { return x[1]; });
+  if (items.length === 0) return null;
+
+  return el('div', { class: 'phone-row' }, items.map(function (x) {
+    return el('a', {
+      class: 'phone-link',
+      href: 'tel:+' + x[1],
+      text: '📞 ' + x[0] + ': ' + formatPhone(x[1])
+    });
+  }));
+}
+
+
+'use strict';
+
+/* =========================================================
    4. DAVOMAT
    ========================================================= */
 
@@ -1588,7 +1844,8 @@ function renderStudentCard(student) {
       el('span', { class: 'student-name', text: student.name }),
       el('span', { class: 'student-state', text: 'Belgilanmagan' })
     ),
-    statusRow
+    statusRow,
+    phoneLinks(student)
   );
 
   refreshCard(card, student.id);
@@ -1709,6 +1966,7 @@ function renderAttendanceView() {
         return;
       }
       state.attendanceDate = next;
+      state.calMonth = next.slice(0, 7);
       state.draftDirty = false;
       render();
     }
@@ -1739,6 +1997,8 @@ function renderAttendanceView() {
       fieldWrap('Guruh', groupSelect)
     )
   ));
+
+  wrap.appendChild(renderCalendar());
 
   const students = studentsForCurrentDay();
 
@@ -1867,6 +2127,8 @@ function renderStudentsView() {
     el('h2', { class: 'card-title', text: editing ? 'Bolani tahrirlash' : "Yangi bola qo'shish" }),
     fieldWrap('Ism (familiya bosh harfi bilan)', nameInput),
     fieldWrap('Guruh', groupSelect),
+    fieldWrap('Ota telefoni (ixtiyoriy)', phoneInput('fatherPhone', editing && editing.fatherPhone)),
+    fieldWrap('Ona telefoni (ixtiyoriy)', phoneInput('motherPhone', editing && editing.motherPhone)),
     el('button', {
       type: 'submit',
       class: 'btn btn--primary btn--block',
@@ -1924,7 +2186,8 @@ function renderStudentsView() {
       },
         el('div', { class: 'row__main' },
           el('div', { class: 'row__title', text: student.name }),
-          el('div', { class: 'row__meta', text: student.active ? 'Faol' : 'Arxivlangan' })
+          el('div', { class: 'row__meta', text: student.active ? 'Faol' : 'Arxivlangan' }),
+          phoneLinks(student)
         ),
         el('div', { class: 'row__actions' },
           el('button', {
@@ -1963,6 +2226,10 @@ function renderStudentsView() {
 function handleStudentSubmit(nameInput, groupSelect) {
   const name = nameInput.value.trim();
   const groupId = groupSelect.value;
+  const fatherRaw = document.getElementById('fatherPhone').value.trim();
+  const motherRaw = document.getElementById('motherPhone').value.trim();
+  const fatherPhone = normalizePhone(fatherRaw);
+  const motherPhone = normalizePhone(motherRaw);
 
   if (!name) {
     showToast('Bolaning ismini kiriting');
@@ -1973,6 +2240,10 @@ function handleStudentSubmit(nameInput, groupSelect) {
     showToast('Guruhni tanlang');
     return;
   }
+  if ((fatherRaw && !fatherPhone) || (motherRaw && !motherPhone)) {
+    showToast("Telefon raqami noto'g'ri");
+    return;
+  }
 
   if (state.editingStudentId) {
     const student = data.students.find(function (s) {
@@ -1981,6 +2252,8 @@ function handleStudentSubmit(nameInput, groupSelect) {
     if (student) {
       student.name = name;
       student.groupId = groupId;
+      student.fatherPhone = fatherPhone;
+      student.motherPhone = motherPhone;
     }
     state.editingStudentId = null;
     if (!saveData()) return;
@@ -1990,7 +2263,9 @@ function handleStudentSubmit(nameInput, groupSelect) {
       id: makeId(),
       name: name,
       groupId: groupId,
-      active: true
+      active: true,
+      fatherPhone: fatherPhone,
+      motherPhone: motherPhone
     });
     if (!saveData()) return;
     showToast("Bola qo'shildi");
@@ -2835,6 +3110,7 @@ function initPwa() {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('sw.js').catch(function (error) {
         console.warn("Service worker ro'yxatdan o'tmadi:", error);
+        showToast("Oflayn rejim yoqilmadi: sw.js topilmadi");
       });
     });
   }
